@@ -103,14 +103,13 @@ def check(path, ok, drugie):
     first = [p for p in re.sub(r'^#.*$', '', body, flags=re.M).strip().split('\n\n') if p.strip()][0]
     if 'овосибирск' not in first:
         b.append('в первом абзаце нет Новосибирска (правило 1)')
-    links = {u.split('#')[0].split('?')[0].rstrip('/') for u in re.findall(r'\]\((https://teyes-sibir\.ru[^)\s]*)\)', tx)}
+    links = {u.split('#')[0].split('?')[0].rstrip('/') for u in re.findall(r'(?<!!)\[[^\]]*\]\((https://teyes-sibir\.ru[^)\s]*)\)', tx)}  # картинки ![…] – не ссылки
     paths = {u[len(SITE):] or '/' for u in links}
     if len(paths) < 5:
         b.append(f'разных ссылок на сайт {len(paths)}, нужно от 5 (правило 14)')
     for p in sorted(paths):
         if p != '/' and p not in ok:
             b.append(f'адреса нет на сайте и в плане: {p}')
-    foto = re.findall(r'!\[[^\]]*\]\((https://teyes-sibir\.ru[^)\s]*)\)', tx)
     # похожесть на другие черновики
     a = shingles(tx)
     for name, sh in drugie.items():
