@@ -34,9 +34,11 @@ NEED_FM = ['nomer', 'data', 'ploshchadka', 'slug', 'title', 'description', 'zapr
 
 
 def plan_rows():
-    if not PLAN.exists():
-        return []
-    return list(csv.DictReader(open(PLAN, encoding='utf-8')))
+    # все планы блога: ноябрь (№1–150) и следующие (№201+), номера не пересекаются
+    rows = []
+    for f in sorted((ROOT / 'docs').glob('plan-blog-*.csv')):
+        rows += list(csv.DictReader(open(f, encoding='utf-8')))
+    return rows
 
 
 def parse(path):
@@ -135,7 +137,7 @@ def check(path, all_zapros):
     # сверка с планом
     row = next((r for r in plan_rows() if r['№'] == fm.get('nomer') and r['площадка'] == fm.get('ploshchadka')), None)
     if row is None:
-        blocks.append(f'строки №{fm.get("nomer")} ({fm.get("ploshchadka")}) нет в плане {PLAN.name}')
+        blocks.append(f'строки №{fm.get("nomer")} ({fm.get("ploshchadka")}) нет в планах docs/plan-blog-*.csv')
     else:
         if row['главный запрос'].lower() != fm.get('zapros', '').lower():
             blocks.append(f'главный запрос не как в плане: «{row["главный запрос"]}»')
